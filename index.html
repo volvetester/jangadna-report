@@ -205,7 +205,7 @@
 
         <div class="field">
           <label for="fDate">कार्य की दिनांक <span class="req">अनिवार्य</span></label>
-          <input type="date" id="fDate">
+          <input type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="DD/MM/YYYY (जैसे 02/12/2026)" id="fDate">
           <div class="err" id="eDate"></div>
         </div>
 
@@ -295,7 +295,7 @@
           <div class="group">
             <div class="field">
               <label for="fFilterDate">कार्य की दिनांक चुनें</label>
-              <input type="date" id="fFilterDate">
+              <input type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="DD/MM/YYYY (जैसे 02/12/2026)" id="fFilterDate">
             </div>
             <button type="button" class="btn ghost" id="btnAllDates">सभी तिथियां (कुल संचयी)</button>
           </div>
@@ -378,7 +378,7 @@
       </div>
       <div class="field">
         <label for="eDate_">कार्य की दिनांक</label>
-        <input type="date" id="eDate_">
+        <input type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="DD/MM/YYYY (जैसे 02/12/2026)" id="eDate_">
         <div class="err" id="eeDate"></div>
       </div>
       <div class="field">
@@ -458,6 +458,21 @@ function toDMY(iso) {
   const [y, m, d] = iso.split("-");
   return `${d}/${m}/${y}`;
 }
+// दिनांक: स्क्रीन पर DD/MM/YYYY, भीतर YYYY-MM-DD
+function getDate(id) {
+  const t = $(id).value.trim();
+  const m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if (!m) return t;
+  return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+function setDate(id, iso) { $(id).value = toDMY(iso); }
+function autoSlash(e) {
+  const d = e.target.value.replace(/\D/g, "").slice(0, 8);
+  let o = d.slice(0, 2);
+  if (d.length > 2) o += "/" + d.slice(2, 4);
+  if (d.length > 4) o += "/" + d.slice(4);
+  e.target.value = o;
+}
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -532,7 +547,7 @@ function readValues(inputs) {
     name: cleanName($(inputs.name).value),
     mobile: $(inputs.mobile).value.replace(/\s+/g, ""),
     hlb,
-    workDate: $(inputs.workDate).value,
+    workDate: getDate(inputs.workDate),
     buildingsRaw: bR, householdsRaw: hR, personsRaw: pR,
     buildings: /^\d+$/.test(bR) ? parseInt(bR, 10) : NaN,
     households: /^\d+$/.test(hR) ? parseInt(hR, 10) : NaN,
@@ -578,8 +593,7 @@ function prefillFromStorage() {
     $("fMobile").value = s.mobile || "";
     $("fHlb").value = s.hlb || "";
   }
-  $("fDate").value = todayIST();
-  $("fDate").max = todayIST();
+  setDate("fDate", todayIST());
 }
 prefillFromStorage();
 
@@ -592,7 +606,7 @@ $("btnResetSaved").addEventListener("click", () => {
   if (!confirm("इस डिवाइस पर सहेजा गया नाम, मोबाइल और HLB हटाकर फ़ॉर्म रीसेट करें?")) return;
   lsClear();
   ["fName", "fMobile", "fHlb", "fBuildings", "fHouseholds", "fPersons"].forEach((id) => { $(id).value = ""; });
-  $("fDate").value = todayIST();
+  setDate("fDate", todayIST());
   showErrors({}, MAIN_ERR, MAIN_IN);
   $("submitMsg").style.display = "none";
   toast("विवरण रीसेट हो गया।");
@@ -731,8 +745,10 @@ function listenEntries() {
 }
 
 /* ------------------------- admin view ------------------------- */
-$("fFilterDate").value = todayIST();
-$("fFilterDate").addEventListener("change", () => { if ($("fFilterDate").value === "") $("fFilterDate").value = todayIST(); renderAdmin(); });
+setDate("fFilterDate", todayIST());
+["fDate", "fFilterDate", "eDate_"].forEach((id) => $(id).addEventListener("input", autoSlash));
+$("fFilterDate").addEventListener("input", () => { if (isValidDateStr(getDate("fFilterDate"))) renderAdmin(); });
+$("fFilterDate").addEventListener("change", () => { if (!isValidDateStr(getDate("fFilterDate"))) setDate("fFilterDate", todayIST()); renderAdmin(); });
 $("fSearch").addEventListener("input", renderAdmin);
 $("btnAllDates").addEventListener("click", () => {
   allDates = !allDates;
@@ -744,7 +760,7 @@ $("btnAllDates").addEventListener("click", () => {
 
 function getFiltered() {
   const q = $("fSearch").value.trim().toLowerCase();
-  const date = $("fFilterDate").value;
+  const date = getDate("fFilterDate");
   const rows = allEntries.filter((e) => {
     if (!allDates && e.workDate !== date) return false;
     if (q) {
@@ -793,7 +809,7 @@ function renderAdmin() {
   $("tBuildings").textContent = fmtNum(sb);
   $("tHouseholds").textContent = fmtNum(sh);
   $("tPersons").textContent = fmtNum(sp);
-  $("printDate").textContent = allDates ? "समस्त तिथियां" : toDMY($("fFilterDate").value);
+  $("printDate").textContent = allDates ? "समस्त तिथियां" : toDMY(getDate("fFilterDate"));
 }
 
 $("tbody").addEventListener("click", (ev) => {
@@ -823,8 +839,7 @@ function openEdit(entry) {
   $("eName_").value = entry.name || "";
   $("eMobile_").value = entry.mobile || "";
   $("eHlb_").value = entry.hlb || "";
-  $("eDate_").value = entry.workDate || "";
-  $("eDate_").max = todayIST();
+  setDate("eDate_", entry.workDate || "");
   $("eBuildings_").value = entry.buildings ?? 0;
   $("eHouseholds_").value = entry.households ?? 0;
   $("ePersons_").value = entry.persons ?? 0;
@@ -872,7 +887,7 @@ $("editForm").addEventListener("submit", async (ev) => {
 $("btnPrint").addEventListener("click", () => {
   renderAdmin();
   const oldTitle = document.title;
-  const label = allDates ? "समस्त_तिथियां" : toDMY($("fFilterDate").value).replace(/\//g, "-");
+  const label = allDates ? "समस्त_तिथियां" : toDMY(getDate("fFilterDate")).replace(/\//g, "-");
   document.title = "जनगणना_प्रगति_सूचना_" + label;
   const restore = () => { document.title = oldTitle; window.removeEventListener("afterprint", restore); };
   window.addEventListener("afterprint", restore);
@@ -905,7 +920,7 @@ $("btnCsv").addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "janganana_pragati_" + (allDates ? "all_dates" : $("fFilterDate").value) + ".csv";
+  a.download = "janganana_pragati_" + (allDates ? "all_dates" : getDate("fFilterDate")) + ".csv";
   document.body.appendChild(a);
   a.click();
   a.remove();

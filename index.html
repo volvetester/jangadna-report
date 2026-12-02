@@ -84,6 +84,9 @@
   .receipt .nums b{display:block;font-size:1.35rem;color:var(--navy)}
   .receipt .nums span{font-size:.78rem;color:var(--muted)}
 
+  /* केवल-देखने वाला खाता */
+  body.viewer-mode .col-action,body.viewer-mode #btnCsv{display:none!important}
+
   /* admin */
   .toolbar{display:grid;gap:10px;grid-template-columns:1fr;margin-bottom:12px}
   .toolbar .group{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
@@ -432,6 +435,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const ADMIN_EMAIL = "deepakmakandipur@gmail.com";
+// केवल रिपोर्ट देखने और प्रिंट करने वाला खाता (सुधार/हटाना/CSV नहीं)
+const VIEWER_EMAIL = "deependra01071976@gmail.com";
+let isViewer = false;
 const COLLECTION = "census_entries";
 const LS_KEY = "census_enumerator_v1";
 
@@ -720,12 +726,14 @@ if (!configMissing) {
       return;
     }
     const email = (user.email || "").toLowerCase();
-    if (email !== ADMIN_EMAIL.toLowerCase()) {
+    isViewer = email === VIEWER_EMAIL.toLowerCase();
+    document.body.classList.toggle("viewer-mode", isViewer);
+    if (email !== ADMIN_EMAIL.toLowerCase() && !isViewer) {
       $("deniedWho").textContent = "साइन-इन खाता: " + (user.email || "");
       setAdminState("denied");
       return;
     }
-    $("adminWho").textContent = user.email;
+    $("adminWho").textContent = user.email + (isViewer ? " (केवल देखने हेतु)" : "");
     setAdminState("main");
     listenEntries();
   });
@@ -822,6 +830,7 @@ $("tbody").addEventListener("click", (ev) => {
 });
 
 async function deleteEntry(entry) {
+  if (isViewer) return;
   const ok = confirm(`क्या आप यह एंट्री हटाना चाहते हैं?\n\n${entry.name} | HLB ${entry.hlb} | ${toDMY(entry.workDate)}`);
   if (!ok) return;
   try {
@@ -835,6 +844,7 @@ async function deleteEntry(entry) {
 /* ------------------------- edit modal ------------------------- */
 let editingId = null;
 function openEdit(entry) {
+  if (isViewer) return;
   editingId = entry.id;
   $("eName_").value = entry.name || "";
   $("eMobile_").value = entry.mobile || "";
@@ -853,6 +863,7 @@ $("editModal").addEventListener("click", (e) => { if (e.target === $("editModal"
 
 $("editForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
+  if (isViewer) return;
   const msg = $("editMsg");
   msg.style.display = "none";
   const v = readValues(EDIT_IN);
@@ -903,6 +914,7 @@ function csvText(v) {
 }
 
 $("btnCsv").addEventListener("click", () => {
+  if (isViewer) return;
   const rows = getFiltered();
   if (!rows.length) { toast("डाउनलोड के लिए कोई एंट्री नहीं है।"); return; }
   const header = ["क्र.सं.", "प्रगणक का नाम", "मोबाइल नंबर", "HLB नंबर", "दिनांक (DD/MM/YYYY)", "भवन", "परिवार", "व्यक्ति"];

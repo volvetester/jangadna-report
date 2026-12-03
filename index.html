@@ -81,11 +81,6 @@ tr{page-break-inside:avoid}thead{display:table-header-group}
     </div>
   </div>
 
-  <section class="card" id="viewLogin" hidden>
-    <h2>साइन-इन करें</h2>
-    <p class="m">दैनिक प्रगति दर्ज करने के लिए अपने Google (Gmail) खाते से साइन-इन करें। आपका Google नाम कहीं उपयोग नहीं होगा; नाम आप स्वयं लिखेंगे।</p>
-    <button class="btn" id="btnLogin" type="button">Google से साइन-इन करें</button>
-  </section>
 
   <section class="card" id="viewForm" hidden>
     <h2>प्रगणक दैनिक एंट्री</h2>
@@ -175,6 +170,12 @@ tr{page-break-inside:avoid}thead{display:table-header-group}
     <div class="row" style="margin-top:12px"><button class="btn g" id="btnESave" type="button">सहेजें</button><button class="btn s" id="btnECancel" type="button">रद्द करें</button></div>
   </div>
 </div>
+<div class="modal-bg" id="signBg" hidden>
+  <div class="modal" style="text-align:center">
+    <button class="btn" id="btnGoogle" type="button" style="width:100%">Google से साइन-इन करें</button>
+    <div style="margin-top:10px"><button class="btn s sm" id="btnSignCancel" type="button">रद्द करें</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <script type="module">
@@ -258,7 +259,8 @@ async function login() {
     else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast("साइन-इन नहीं हो सका: " + e.code);
   }
 }
-$("btnLogin").onclick = login;
+$("btnGoogle").onclick = login;
+$("btnSignCancel").onclick = () => { sessionStorage.removeItem("pendingForm"); $("signBg").hidden = true; };
 $("btnOut").onclick = () => signOut(auth);
 $("btnAdmin").onclick = () => {
   if (!user) { sessionStorage.setItem("wantAdmin", "1"); login(); return; }
@@ -269,7 +271,7 @@ async function getRole(email) {
   try { const s = await getDoc(doc(db, "admin_roles", email)); const r = s.exists() ? s.data().role : null; return r === "viewer" || r === "editor" ? r : null; } catch (_) { return null; }
 }
 function stop() { if (unE) unE(); if (unR) unR(); unE = unR = null; }
-function show(id) { ["viewLogin", "viewForm", "viewDash"].forEach((v) => ($(v).hidden = v !== id)); $("tabDash").classList.toggle("on", id === "viewDash"); $("tabForm").classList.toggle("on", id === "viewForm"); }
+function show(id) { ["viewForm", "viewDash"].forEach((v) => ($(v).hidden = v !== id)); $("tabDash").classList.toggle("on", id === "viewDash"); $("tabForm").classList.toggle("on", id === "viewForm"); }
 function openForm() { stop(); show("viewForm"); }
 function openDash() {
   show("viewDash");
@@ -280,17 +282,29 @@ function openDash() {
 }
 $("tabDash").onclick = () => role && openDash();
 $("tabForm").onclick = openForm;
+const FIELDS = ["f_name", "f_mobile", "f_hlb", "f_area", "f_date", "f_b", "f_h", "f_p", "f_rem"];
 onAuthStateChanged(auth, async (u) => {
   user = u; stop(); entries = [];
-  if (!u) { role = null; document.body.className = ""; $("userbar").hidden = true; show("viewLogin"); return; }
+  if (!u) {
+    role = null; document.body.className = ""; $("userbar").hidden = true; $("roleBar").hidden = true;
+    lockProf(false); $("profNote").textContent = "";
+    if (!$("f_date").value) setDate("f_date", todayIST());
+    show("viewForm"); return;
+  }
   $("userbar").hidden = false; $("who").textContent = u.email;
   role = await getRole((u.email || "").toLowerCase());
   document.body.className = role ? "r-" + role : "";
   $("roleBar").hidden = !role;
-  await loadProfile();
-  setDate("f_date", todayIST());
+  const pend = sessionStorage.getItem("pendingForm");
+  await loadProfile(!!pend);
+  if (!$("f_date").value) setDate("f_date", todayIST());
   const want = sessionStorage.getItem("wantAdmin") === "1"; sessionStorage.removeItem("wantAdmin");
   if (want && role) openDash(); else { openForm(); if (want) toast(NOPERM); }
+  if (pend) {
+    sessionStorage.removeItem("pendingForm"); $("signBg").hidden = true;
+    try { const o = JSON.parse(pend); FIELDS.forEach((k) => { if (o[k] !== undefined) $(k).value = o[k]; }); } catch (_) {}
+    doSubmit();
+  }
 });
 
 // ---------- प्रोफ़ाइल ----------
@@ -300,7 +314,8 @@ function lockProf(on) {
   $("btnProf").hidden = !on;
   $("profNote").textContent = on ? "आपका प्रोफ़ाइल सहेजा हुआ है।" : "ये 4 विवरण एक बार भरें; आगे अपने-आप भर जाएँगे।";
 }
-async function loadProfile() {
+async function loadProfile(skip) {
+  if (skip) { lockProf(false); return; }
   let p = null;
   try { const s = await getDoc(doc(db, "enumerator_profiles", user.uid)); if (s.exists()) p = s.data(); } catch (_) {}
   if (!p) { try { p = JSON.parse(localStorage.getItem("prof_" + user.uid) || "null"); } catch (_) {} }
@@ -312,7 +327,17 @@ async function loadProfile() {
 $("btnProf").onclick = () => lockProf(false);
 
 // ---------- प्रगणक फॉर्म जमा ----------
-$("btnSubmit").onclick = async () => {
+$("btnSubmit").onclick = () => {
+  $("fErr").textContent = ""; $("fOk").textContent = "";
+  const err = validate(readVals("f_"));
+  if (err) { $("fErr").textContent = err; return; }
+  if (!user) {
+    const o = {}; FIELDS.forEach((k) => (o[k] = $(k).value));
+    sessionStorage.setItem("pendingForm", JSON.stringify(o)); $("signBg").hidden = false; return;
+  }
+  doSubmit();
+};
+async function doSubmit() {
   $("fErr").textContent = ""; $("fOk").textContent = "";
   const v = readVals("f_"), err = validate(v);
   if (err) { $("fErr").textContent = err; return; }
@@ -334,7 +359,7 @@ $("btnSubmit").onclick = async () => {
     ["f_b", "f_h", "f_p", "f_rem"].forEach((i) => ($(i).value = "")); $("remCnt").textContent = "0/30 शब्द · 0/150 अक्षर";
   } catch (e) { $("fErr").textContent = "सहेजा नहीं जा सका (" + (e.code || e.message) + "). जाँचें कि दिनांक/HLB सही है और इंटरनेट चालू है।"; }
   finally { btn.disabled = false; }
-};
+}
 
 // ---------- डैशबोर्ड ----------
 function filtered() {

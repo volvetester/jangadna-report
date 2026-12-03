@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>दैनिक जनगणना-2027 प्रगति सूचना</title>
+<title>Daily Census-2027 Progress Report</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -48,6 +48,7 @@ tfoot td{font-weight:700;background:#f4f7fb}
 summary{cursor:pointer;font-weight:700;color:var(--bd)}
 .print-only,.sig{display:none}
 .r-viewer .col-action{display:none!important}
+.hide-date .col-date{display:none!important}
 @media print{
 @page{size:A4 landscape;margin:10mm}
 body{background:#fff}
@@ -65,121 +66,127 @@ tr{page-break-inside:avoid}thead{display:table-header-group}
 </head>
 <body>
 <header class="site">
-  <h1>दैनिक जनगणना-2027 प्रगति सूचना</h1>
-  <p>संकुल नेरी, ब्लॉक पिसावां, जनपद सीतापुर</p>
-  <button class="aico" id="btnAdmin" type="button" aria-label="रिपोर्ट लॉगिन" title="रिपोर्ट">
+  <h1>Daily Census-2027 Progress Report</h1>
+  <p>Cluster Neri, Block Pisawan, District Sitapur</p>
+  <button class="aico" id="btnAdmin" type="button" aria-label="Report login" title="Report">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><rect x="9" y="11" width="6" height="5" rx="1"/></svg>
   </button>
 </header>
 
 <main>
   <div id="userbar" class="noprint" hidden>
-    <div class="bar"><span id="who"></span><button class="btn s sm" id="btnOut" type="button">साइन-आउट</button></div>
+    <div class="bar"><span id="who"></span><button class="btn s sm" id="btnOut" type="button">Sign out</button></div>
     <div class="row" id="roleBar" hidden style="margin-bottom:10px">
-      <button class="btn s sm" id="tabDash" type="button">रिपोर्ट डैशबोर्ड</button>
-      <button class="btn s sm" id="tabForm" type="button">प्रगणक फॉर्म</button>
+      <button class="btn s sm" id="tabDash" type="button">Report Dashboard</button>
+      <button class="btn s sm" id="tabForm" type="button">Enumerator Form</button>
     </div>
   </div>
 
 
   <section class="card" id="viewForm" hidden>
-    <h2>प्रगणक दैनिक एंट्री</h2>
-    <p class="m">सभी विवरण अनिवार्य हैं (अभियुक्ति छोड़कर)। आज की एंट्री आज ही बदली जा सकती है; कल से वह बंद हो जाती है।</p>
-    <div class="row" style="justify-content:space-between"><span class="m" id="profNote"></span><button class="btn s sm" id="btnProf" type="button" hidden>प्रोफ़ाइल विवरण बदलें</button></div>
-    <label>प्रगणक का पूरा नाम <span class="req">अनिवार्य</span></label>
+    <h2>Enumerator Daily Entry</h2>
+    <p class="m">All details are mandatory (except remarks). Today's entry can be edited today only; if today's entry is already filled, it will appear automatically. Entries of previous days can only be viewed, not changed.</p>
+    <div class="row" style="justify-content:space-between"><span class="m" id="profNote"></span><button class="btn s sm" id="btnProf" type="button" hidden>Change profile details</button></div>
+    <label>Enumerator's full name <span class="req">Required</span></label>
     <input id="f_name" maxlength="100" autocomplete="off">
-    <label>प्रगणक का मोबाइल नंबर <span class="req">अनिवार्य</span></label>
-    <input id="f_mobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" autocomplete="off">
-    <label>HLB नंबर (मकान सूचीकरण ब्लॉक संख्या) <span class="req">अनिवार्य</span></label>
-    <input id="f_hlb" maxlength="20" placeholder="जैसे 0014 या 14A" autocomplete="off">
-    <label>HLB क्षेत्र का नाम <span class="req">अनिवार्य</span></label>
-    <input id="f_area" maxlength="100" placeholder="ग्राम / मजरा / वार्ड का नाम" autocomplete="off">
-    <label>कार्य की दिनांक <span class="req">अनिवार्य</span></label>
-    <input id="f_date" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" autocomplete="off">
-    <label>आज ऑनलाइन किए गए जनगणना भवनों / मकानों की संख्या <span class="req">अनिवार्य</span></label>
+    <label>Enumerator's mobile number <span class="req">Required</span></label>
+    <input id="f_mobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="off">
+    <label>HLB number (Houselisting Block number) <span class="req">Required</span></label>
+    <input id="f_hlb" maxlength="20" placeholder="e.g. 0014 or 14A" autocomplete="off">
+    <label>HLB Area Name <span class="req">Required</span></label>
+    <input id="f_area" maxlength="100" placeholder="Village / Hamlet / Ward name" autocomplete="off">
+    <p class="m" style="margin-top:12px">Today's date: <b id="todayLbl"></b> (the entry will be saved automatically under today's date)</p>
+    <label>Number of census buildings / houses done online today <span class="req">Required</span></label>
     <input id="f_b" inputmode="numeric" maxlength="7" autocomplete="off">
-    <label>आज ऑनलाइन किए गए परिवारों (Households) की संख्या <span class="req">अनिवार्य</span></label>
+    <label>Number of households done online today <span class="req">Required</span></label>
     <input id="f_h" inputmode="numeric" maxlength="7" autocomplete="off">
-    <label>आज ऑनलाइन किए गए कुल व्यक्तियों की संख्या <span class="req">अनिवार्य</span></label>
+    <label>Total number of persons done online today <span class="req">Required</span></label>
     <input id="f_p" inputmode="numeric" maxlength="7" autocomplete="off">
-    <label>अभियुक्ति / विवरण (वैकल्पिक) <span class="m" id="remCnt">0/30 शब्द · 0/150 अक्षर</span></label>
+    <label>Remarks / details (optional) <span class="m" id="remCnt">0/30 words · 0/150 characters</span></label>
     <input id="f_rem" maxlength="150" autocomplete="off">
     <div class="err" id="fErr"></div><div class="ok" id="fOk"></div>
-    <div style="margin-top:12px"><button class="btn g" id="btnSubmit" type="button">जमा करें</button></div>
+    <div style="margin-top:12px"><button class="btn g" id="btnSubmit" type="button">Submit</button></div>
+    <div id="histWrap" hidden style="margin-top:22px">
+      <h2 style="font-size:16px">My previous entries (view only)</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Date</th><th>HLB No.</th><th class="n">Buildings</th><th class="n">Households</th><th class="n">Persons</th><th>Remarks</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table></div>
+    </div>
   </section>
 
   <section id="viewDash" hidden>
     <div class="bar noprint"><span class="badge" id="permBadge"></span></div>
 
     <details class="card noprint" id="accessPanel" hidden>
-      <summary>एडमिन / अधिकारी एक्सेस प्रबंधन</summary>
+      <summary>Admin / Officer Access Management</summary>
       <label>Gmail ID</label><input id="r_email" type="email" placeholder="example@gmail.com" autocomplete="off">
-      <label>पदनाम / टिप्पणी (वैकल्पिक)</label><input id="r_note" maxlength="60" placeholder="BEO / संकुल शिक्षक">
-      <label>अनुमति</label>
-      <select id="r_role"><option value="viewer">viewer — केवल देखने का अधिकार (View &amp; PDF/Excel)</option><option value="editor">editor — एडिट करने का अधिकार (View, Edit, Delete &amp; PDF/Excel)</option></select>
-      <div style="margin-top:10px"><button class="btn" id="btnAddRole" type="button">जोड़ें</button></div>
+      <label>Designation / note (optional)</label><input id="r_note" maxlength="60" placeholder="BEO / Cluster Teacher">
+      <label>Permission</label>
+      <select id="r_role"><option value="viewer">viewer — view-only access (View &amp; PDF/Excel)</option><option value="editor">editor — edit access (View, Edit, Delete &amp; PDF/Excel)</option></select>
+      <div style="margin-top:10px"><button class="btn" id="btnAddRole" type="button">Add</button></div>
       <div class="err" id="rErr"></div>
       <div id="rolesList" style="margin-top:8px"></div>
     </details>
 
     <div class="card noprint">
-      <label style="margin-top:0">कार्य की दिनांक चुनें</label>
+      <label style="margin-top:0">Select work date</label>
       <div class="row">
         <input id="fFilterDate" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" style="flex:1;min-width:130px" autocomplete="off">
-        <button class="btn s" id="btnAll" type="button">सभी तिथियां (कुल संचयी)</button>
+        <button class="btn s" id="btnAll" type="button">All dates (cumulative total)</button>
       </div>
-      <label>खोजें (नाम / मोबाइल / HLB नं. / क्षेत्र)</label>
+      <label>Search (name / mobile / HLB no. / area)</label>
       <input id="fSearch" autocomplete="off">
     </div>
 
     <div class="card" style="padding:10px">
-      <div class="print-only"><div class="l1">दैनिक जनगणना-2027 प्रगति सूचना</div><div class="l2">संकुल - नेरी, ब्लॉक - पिसावां, जनपद - सीतापुर</div><div class="l2" id="printDate"></div></div>
+      <div class="print-only"><div class="l1">Daily Census-2027 Progress Report</div><div class="l2">Cluster - Neri, Block - Pisawan, District - Sitapur</div><div class="l2" id="printDate"></div></div>
       <div class="grid">
-        <div class="card kpi"><b id="kE">0</b><span>कुल एंट्री</span></div>
-        <div class="card kpi"><b id="kB">0</b><span>कुल जनगणना भवन</span></div>
-        <div class="card kpi"><b id="kH">0</b><span>कुल परिवार</span></div>
-        <div class="card kpi"><b id="kP">0</b><span>कुल व्यक्ति</span></div>
+        <div class="card kpi"><b id="kE">0</b><span>Total Entries</span></div>
+        <div class="card kpi"><b id="kB">0</b><span>Total Census Buildings</span></div>
+        <div class="card kpi"><b id="kH">0</b><span>Total Households</span></div>
+        <div class="card kpi"><b id="kP">0</b><span>Total Persons</span></div>
       </div>
-      <div class="tw"><table>
-        <thead><tr><th>क्र.सं.</th><th>प्रगणक का नाम</th><th>मोबाइल नंबर</th><th>HLB नं.</th><th>HLB क्षेत्र का नाम</th><th>दिनांक (DD/MM/YYYY)</th><th class="n">भवन</th><th class="n">परिवार</th><th class="n">व्यक्ति</th><th>अभियुक्ति</th><th class="col-action">कार्रवाई</th></tr></thead>
+      <div class="tw"><table id="mainTbl">
+        <thead><tr><th>Sr. No.</th><th>Enumerator Name</th><th>Mobile Number</th><th>HLB No.</th><th>HLB Area Name</th><th class="col-date">Date (DD/MM/YYYY)</th><th class="n">Buildings</th><th class="n">Households</th><th class="n">Persons</th><th>Remarks</th><th class="col-action">Action</th></tr></thead>
         <tbody id="tbody"></tbody>
-        <tfoot><tr><td colspan="6">कुल योग</td><td class="n" id="tB">0</td><td class="n" id="tH">0</td><td class="n" id="tP">0</td><td></td><td class="col-action"></td></tr></tfoot>
+        <tfoot><tr><td colspan="6" id="tfLabel">Grand Total</td><td class="n" id="tB">0</td><td class="n" id="tH">0</td><td class="n" id="tP">0</td><td></td><td class="col-action"></td></tr></tfoot>
       </table></div>
-      <div class="sig">हस्ताक्षर संकुल प्रभारी</div>
+      <div class="sig">Signature - Cluster In-charge</div>
     </div>
     <div class="row noprint">
-      <button class="btn" id="btnPrint" type="button">PDF / प्रिंट निकालें</button>
-      <button class="btn g" id="btnCsv" type="button">Excel / CSV डाउनलोड</button>
+      <button class="btn" id="btnPrint" type="button">PDF / Print</button>
+      <button class="btn g" id="btnCsv" type="button">Download Excel / CSV</button>
     </div>
   </section>
 </main>
 
 <div class="modal-bg" id="editBg" hidden>
   <div class="modal">
-    <h2>एंट्री सुधारें</h2>
-    <label>प्रगणक का नाम</label><input id="e_name" maxlength="100">
-    <label>मोबाइल नंबर</label><input id="e_mobile" inputmode="numeric" maxlength="10">
-    <label>HLB नंबर</label><input id="e_hlb" maxlength="20">
-    <label>HLB क्षेत्र का नाम</label><input id="e_area" maxlength="100">
-    <label>कार्य की दिनांक (DD/MM/YYYY)</label><input id="e_date" inputmode="numeric" maxlength="10">
-    <label>भवन</label><input id="e_b" inputmode="numeric" maxlength="7">
-    <label>परिवार</label><input id="e_h" inputmode="numeric" maxlength="7">
-    <label>व्यक्ति</label><input id="e_p" inputmode="numeric" maxlength="7">
-    <label>अभियुक्ति (अधिकतम 30 शब्द / 150 अक्षर)</label><input id="e_rem" maxlength="150">
+    <h2>Edit Entry</h2>
+    <label>Enumerator Name</label><input id="e_name" maxlength="100">
+    <label>Mobile Number</label><input id="e_mobile" inputmode="numeric" maxlength="10">
+    <label>HLB Number</label><input id="e_hlb" maxlength="20">
+    <label>HLB Area Name</label><input id="e_area" maxlength="100">
+    <label>Work date (DD/MM/YYYY)</label><input id="e_date" inputmode="numeric" maxlength="10">
+    <label>Buildings</label><input id="e_b" inputmode="numeric" maxlength="7">
+    <label>Households</label><input id="e_h" inputmode="numeric" maxlength="7">
+    <label>Persons</label><input id="e_p" inputmode="numeric" maxlength="7">
+    <label>Remarks (max 30 words / 150 characters)</label><input id="e_rem" maxlength="150">
     <div class="err" id="eErr"></div>
-    <div class="row" style="margin-top:12px"><button class="btn g" id="btnESave" type="button">सहेजें</button><button class="btn s" id="btnECancel" type="button">रद्द करें</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn g" id="btnESave" type="button">Save</button><button class="btn s" id="btnECancel" type="button">Cancel</button></div>
   </div>
 </div>
 <div class="modal-bg" id="signBg" hidden>
   <div class="modal" style="text-align:center">
-    <button class="btn" id="btnGoogle" type="button" style="width:100%">Google से साइन-इन करें</button>
-    <div style="margin-top:10px"><button class="btn s sm" id="btnSignCancel" type="button">रद्द करें</button></div>
+    <button class="btn" id="btnGoogle" type="button" style="width:100%">Sign in with Google</button>
+    <div style="margin-top:10px"><button class="btn s sm" id="btnSignCancel" type="button">Cancel</button></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
 
 <script type="module">
-// ====== अपनी Firebase कॉन्फ़िग यहाँ भरें ======
+// ====== Enter your Firebase config here ======
 const firebaseConfig = {
   apiKey: "AIzaSyAbg2og2qUzr2t4gthHCe8Lavxr3RBXrsM",
   authDomain: "jangadana-report.firebaseapp.com",
@@ -191,15 +198,15 @@ const firebaseConfig = {
 // ============================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const SUPER = "deepakmakandipur@gmail.com";
-const NOPERM = "आपके ईमेल पर रिपोर्ट देखने की अनुमति नहीं है।";
-const LOCKMSG = "इस दिनांक की रिपोर्ट पहले ही दर्ज हो चुकी है। पिछली तिथियों के दर्ज डेटा में संशोधन संभव नहीं है—केवल आज की दिनांक का डेटा ही आज संशोधित किया जा सकता है।";
-const PERM = { super_admin: "अनुमति: सुपर एडमिन (पूर्ण अधिकार)", editor: "अनुमति: एडिट अधिकार", viewer: "अनुमति: केवल देखने का अधिकार" };
+const NOPERM = "Your email does not have permission to view the report.";
+const LOCKMSG = "This date's report is already submitted. Data of previous dates cannot be modified — only today's data can be modified today.";
+const PERM = { super_admin: "Permission: Super Admin (full rights)", editor: "Permission: Edit rights", viewer: "Permission: View only" };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -207,7 +214,7 @@ let user = null, role = null, entries = [], showAll = false, profLocked = false,
 let unE = null, unR = null;
 const canEdit = () => role === "editor" || role === "super_admin";
 
-// ---------- दिनांक (IST) ----------
+// ---------- Date (IST) ----------
 const todayIST = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 const toDMY = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? iso.split("-").reverse().join("/") : iso || "");
 const validDate = (iso) => /^\d{4}-\d{2}-\d{2}$/.test(iso) && new Date(iso + "T00:00:00Z").toISOString().slice(0, 10) === iso;
@@ -223,40 +230,40 @@ function autoSlash(e) {
   if (d.length > 4) o += "/" + d.slice(4);
   e.target.value = o;
 }
-["f_date", "fFilterDate", "e_date"].forEach((i) => $(i).addEventListener("input", autoSlash));
+["fFilterDate", "e_date"].forEach((i) => $(i).addEventListener("input", autoSlash));
 ["f_mobile", "f_b", "f_h", "f_p", "e_mobile", "e_b", "e_h", "e_p"].forEach((i) => $(i).addEventListener("input", (e) => (e.target.value = e.target.value.replace(/\D/g, ""))));
 ["f_hlb", "e_hlb"].forEach((i) => $(i).addEventListener("input", (e) => (e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))));
 
 let tt;
 function toast(m) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3500); }
 const words = (s) => s.split(/\s+/).filter(Boolean).length;
-$("f_rem").addEventListener("input", () => { const v = $("f_rem").value; $("remCnt").textContent = `${words(v)}/30 शब्द · ${v.length}/150 अक्षर`; });
+$("f_rem").addEventListener("input", () => { const v = $("f_rem").value; $("remCnt").textContent = `${words(v)}/30 words · ${v.length}/150 characters`; });
 
-// ---------- जाँच ----------
+// ---------- Validation ----------
 function readVals(p) {
-  return { name: $(p + "name").value.trim(), mobile: $(p + "mobile").value.trim(), hlb: $(p + "hlb").value.trim().toUpperCase(), hlbArea: $(p + "area").value.trim(), workDate: getDate(p + "date"), b: $(p + "b").value.trim(), h: $(p + "h").value.trim(), pe: $(p + "p").value.trim(), remarks: $(p + "rem").value.trim() };
+  return { name: $(p + "name").value.trim(), mobile: $(p + "mobile").value.trim(), hlb: $(p + "hlb").value.trim().toUpperCase(), hlbArea: $(p + "area").value.trim(), workDate: p === "f_" ? todayIST() : getDate(p + "date"), b: $(p + "b").value.trim(), h: $(p + "h").value.trim(), pe: $(p + "p").value.trim(), remarks: $(p + "rem").value.trim() };
 }
 function validate(v) {
   const E = [];
-  if (v.name.length < 2 || v.name.length > 100) E.push("प्रगणक का पूरा नाम (2 से 100 अक्षर) लिखें।");
-  if (!/^[6-9]\d{9}$/.test(v.mobile)) E.push("सही 10 अंकों का मोबाइल नंबर लिखें।");
-  if (!/^[A-Z0-9]{1,20}$/.test(v.hlb)) E.push("HLB नंबर में केवल अंक/अंग्रेज़ी अक्षर (अधिकतम 20) हों।");
-  if (v.hlbArea.length < 2 || v.hlbArea.length > 100) E.push("HLB क्षेत्र का नाम लिखें।");
-  if (!validDate(v.workDate)) E.push("सही दिनांक लिखें (DD/MM/YYYY)।");
-  else if (v.workDate > todayIST()) E.push("भविष्य की दिनांक नहीं चुनी जा सकती।");
-  [["b", "भवनों"], ["h", "परिवारों"], ["pe", "व्यक्तियों"]].forEach(([k, n]) => { if (!/^\d{1,7}$/.test(v[k])) E.push(`${n} की संख्या पूर्ण अंक (0 या अधिक) में लिखें।`); });
-  if (v.remarks.length > 150 || words(v.remarks) > 30) E.push("अभियुक्ति अधिकतम 30 शब्द और 150 अक्षर की हो सकती है।");
+  if (v.name.length < 2 || v.name.length > 100) E.push("Enter the enumerator's full name (2 to 100 characters).");
+  if (!/^[6-9]\d{9}$/.test(v.mobile)) E.push("Enter a valid 10-digit mobile number.");
+  if (!/^[A-Z0-9]{1,20}$/.test(v.hlb)) E.push("HLB number must contain only digits/English letters (max 20).");
+  if (v.hlbArea.length < 2 || v.hlbArea.length > 100) E.push("Enter the HLB area name.");
+  if (!validDate(v.workDate)) E.push("Enter a valid date (DD/MM/YYYY).");
+  else if (v.workDate > todayIST()) E.push("A future date cannot be selected.");
+  [["b", "buildings"], ["h", "households"], ["pe", "persons"]].forEach(([k, n]) => { if (!/^\d{1,7}$/.test(v[k])) E.push(`Enter the number of ${n} as a whole number (0 or more).`); });
+  if (v.remarks.length > 150 || words(v.remarks) > 30) E.push("Remarks can be at most 30 words and 150 characters.");
   return E.join("\n");
 }
 const entryData = (v, uid, created) => ({ uid, createdDateIST: created, workDate: v.workDate, hlb: v.hlb, hlbArea: v.hlbArea, name: v.name, mobile: v.mobile, buildings: +v.b, households: +v.h, persons: +v.pe, remarks: v.remarks, updatedAt: serverTimestamp() });
 
-// ---------- साइन-इन ----------
+// ---------- Sign-in ----------
 async function login() {
   const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
   try { await signInWithPopup(auth, p); }
   catch (e) {
-    if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/web-storage-unsupported"].includes(e.code)) { try { await signInWithRedirect(auth, p); } catch (_) { toast("साइन-इन नहीं हो सका।"); } }
-    else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast("साइन-इन नहीं हो सका: " + e.code);
+    if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/web-storage-unsupported"].includes(e.code)) { try { await signInWithRedirect(auth, p); } catch (_) { toast("Could not sign in."); } }
+    else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast("Could not sign in: " + e.code);
   }
 }
 $("btnGoogle").onclick = login;
@@ -277,18 +284,19 @@ function openDash() {
   show("viewDash");
   $("permBadge").textContent = PERM[role];
   $("accessPanel").hidden = role !== "super_admin";
-  if (!unE) unE = onSnapshot(collection(db, "census_entries"), (s) => { entries = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderDash(); }, (e) => toast("डेटा लोड नहीं हो सका: " + e.code));
+  if (!unE) unE = onSnapshot(collection(db, "census_entries"), (s) => { entries = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderDash(); }, (e) => toast("Could not load data: " + e.code));
   if (role === "super_admin" && !unR) unR = onSnapshot(collection(db, "admin_roles"), (s) => renderRoles(s.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {});
 }
 $("tabDash").onclick = () => role && openDash();
 $("tabForm").onclick = openForm;
-const FIELDS = ["f_name", "f_mobile", "f_hlb", "f_area", "f_date", "f_b", "f_h", "f_p", "f_rem"];
+const FIELDS = ["f_name", "f_mobile", "f_hlb", "f_area", "f_b", "f_h", "f_p", "f_rem"];
 onAuthStateChanged(auth, async (u) => {
   user = u; stop(); entries = [];
   if (!u) {
     role = null; document.body.className = ""; $("userbar").hidden = true; $("roleBar").hidden = true;
     lockProf(false); $("profNote").textContent = "";
-    if (!$("f_date").value) setDate("f_date", todayIST());
+    $("todayLbl").textContent = toDMY(todayIST());
+    stopHist(); $("histWrap").hidden = true;
     show("viewForm"); return;
   }
   $("userbar").hidden = false; $("who").textContent = u.email;
@@ -297,7 +305,9 @@ onAuthStateChanged(auth, async (u) => {
   $("roleBar").hidden = !role;
   const pend = sessionStorage.getItem("pendingForm");
   await loadProfile(!!pend);
-  if (!$("f_date").value) setDate("f_date", todayIST());
+  $("todayLbl").textContent = toDMY(todayIST());
+  startHist();
+  if (!pend) await loadToday();
   const want = sessionStorage.getItem("wantAdmin") === "1"; sessionStorage.removeItem("wantAdmin");
   if (want && role) openDash(); else { openForm(); if (want) toast(NOPERM); }
   if (pend) {
@@ -307,12 +317,12 @@ onAuthStateChanged(auth, async (u) => {
   }
 });
 
-// ---------- प्रोफ़ाइल ----------
+// ---------- Profile ----------
 const PF = ["name", "mobile", "hlb", "area"];
 function lockProf(on) {
   profLocked = on; PF.forEach((k) => ($("f_" + k).readOnly = on));
   $("btnProf").hidden = !on;
-  $("profNote").textContent = on ? "आपका प्रोफ़ाइल सहेजा हुआ है।" : "ये 4 विवरण एक बार भरें; आगे अपने-आप भर जाएँगे।";
+  $("profNote").textContent = on ? "Your profile is saved." : "Fill these 4 details once; they will auto-fill afterwards.";
 }
 async function loadProfile(skip) {
   if (skip) { lockProf(false); return; }
@@ -326,7 +336,36 @@ async function loadProfile(skip) {
 }
 $("btnProf").onclick = () => lockProf(false);
 
-// ---------- प्रगणक फॉर्म जमा ----------
+// ---------- Show today's entry if already filled ----------
+async function loadToday() {
+  if (!user) return;
+  const h = $("f_hlb").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{1,20}$/.test(h)) return;
+  try {
+    const s = await getDoc(doc(db, "census_entries", `${todayIST()}_${h}`));
+    if (s.exists() && s.data().uid === user.uid) {
+      const d = s.data();
+      $("f_b").value = d.buildings ?? ""; $("f_h").value = d.households ?? ""; $("f_p").value = d.persons ?? ""; $("f_rem").value = d.remarks || "";
+      $("f_rem").dispatchEvent(new Event("input"));
+      $("fOk").textContent = "Today's entry is already saved; you may change it and submit again.";
+    }
+  } catch (_) {}
+}
+$("f_hlb").addEventListener("change", () => { if (!profLocked) loadToday(); });
+
+// ---------- My previous entries (view only) ----------
+let unH = null;
+function stopHist() { if (unH) unH(); unH = null; }
+function startHist() {
+  stopHist(); if (!user) return;
+  unH = onSnapshot(query(collection(db, "census_entries"), where("uid", "==", user.uid)), (s) => {
+    const L = s.docs.map((d) => d.data()).sort((a, b) => (b.workDate + b.hlb).localeCompare(a.workDate + a.hlb));
+    $("histWrap").hidden = !L.length;
+    $("histBody").innerHTML = L.map((e) => `<tr><td>${toDMY(e.workDate)}${e.workDate === todayIST() ? " (Today)" : ""}</td><td>${esc(e.hlb)}</td><td class="n">${+e.buildings || 0}</td><td class="n">${+e.households || 0}</td><td class="n">${+e.persons || 0}</td><td>${esc(e.remarks)}</td></tr>`).join("");
+  }, () => {});
+}
+
+// ---------- Enumerator form submit ----------
 $("btnSubmit").onclick = () => {
   $("fErr").textContent = ""; $("fOk").textContent = "";
   const err = validate(readVals("f_"));
@@ -346,22 +385,21 @@ async function doSubmit() {
   try {
     let ex = null;
     try { const s = await getDoc(ref); if (s.exists()) ex = s.data(); }
-    catch (e) { if (e.code === "permission-denied") { $("fErr").textContent = "इस HLB की इस दिनांक की एंट्री किसी अन्य खाते से पहले ही दर्ज है।"; return; } throw e; }
+    catch (e) { if (e.code === "permission-denied") { $("fErr").textContent = "This HLB's entry for this date was already recorded from another account."; return; } throw e; }
     if (ex && ex.createdDateIST !== today && !canEdit()) { $("fErr").textContent = LOCKMSG; return; }
-    if (ex && ex.uid !== user.uid && !canEdit()) { $("fErr").textContent = "यह एंट्री किसी अन्य खाते से दर्ज है।"; return; }
+    if (ex && ex.uid !== user.uid && !canEdit()) { $("fErr").textContent = "This entry was recorded from another account."; return; }
     await setDoc(ref, entryData(v, ex ? ex.uid : user.uid, ex ? ex.createdDateIST : today));
     if (!profLocked) {
       const p = { name: v.name, mobile: v.mobile, hlb: v.hlb, hlbArea: v.hlbArea };
       try { await setDoc(doc(db, "enumerator_profiles", user.uid), { ...p, updatedAt: serverTimestamp() }); localStorage.setItem("prof_" + user.uid, JSON.stringify(p)); } catch (_) {}
       lockProf(true);
     }
-    $("fOk").textContent = ex ? "✔ आज की एंट्री अपडेट हो गई।" : "✔ एंट्री दर्ज हो गई।";
-    ["f_b", "f_h", "f_p", "f_rem"].forEach((i) => ($(i).value = "")); $("remCnt").textContent = "0/30 शब्द · 0/150 अक्षर";
-  } catch (e) { $("fErr").textContent = "सहेजा नहीं जा सका (" + (e.code || e.message) + "). जाँचें कि दिनांक/HLB सही है और इंटरनेट चालू है।"; }
+    $("fOk").textContent = ex ? "✔ Today's entry has been updated." : "✔ Entry recorded.";
+  } catch (e) { $("fErr").textContent = "Could not save (" + (e.code || e.message) + "). Check that the date/HLB is correct and internet is on."; }
   finally { btn.disabled = false; }
 }
 
-// ---------- डैशबोर्ड ----------
+// ---------- Dashboard ----------
 function filtered() {
   const fd = getDate("fFilterDate"), q = $("fSearch").value.trim().toLowerCase();
   return entries.filter((e) => (showAll || e.workDate === fd) && (!q || [e.name, e.mobile, e.hlb, e.hlbArea].some((x) => String(x || "").toLowerCase().includes(q))))
@@ -370,10 +408,12 @@ function filtered() {
 function renderDash() {
   const L = filtered(); let tb = 0, th = 0, tp = 0;
   $("tbody").innerHTML = L.map((e, i) => { tb += +e.buildings || 0; th += +e.households || 0; tp += +e.persons || 0;
-    return `<tr><td>${i + 1}</td><td>${esc(e.name)}</td><td>${esc(e.mobile)}</td><td>${esc(e.hlb)}</td><td>${esc(e.hlbArea)}</td><td>${toDMY(e.workDate)}</td><td class="n">${+e.buildings || 0}</td><td class="n">${+e.households || 0}</td><td class="n">${+e.persons || 0}</td><td>${esc(e.remarks)}</td><td class="col-action">${canEdit() ? `<button class="btn s sm" data-ed="${esc(e.id)}">सुधारें</button> <button class="btn r sm" data-del="${esc(e.id)}">हटाएं</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="11" class="m">कोई एंट्री नहीं मिली।</td></tr>`;
+    return `<tr><td>${i + 1}</td><td>${esc(e.name)}</td><td>${esc(e.mobile)}</td><td>${esc(e.hlb)}</td><td>${esc(e.hlbArea)}</td><td class="col-date">${toDMY(e.workDate)}</td><td class="n">${+e.buildings || 0}</td><td class="n">${+e.households || 0}</td><td class="n">${+e.persons || 0}</td><td>${esc(e.remarks)}</td><td class="col-action">${canEdit() ? `<button class="btn s sm" data-ed="${esc(e.id)}">Edit</button> <button class="btn r sm" data-del="${esc(e.id)}">Delete</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="${showAll ? 11 : 10}" class="m">No entries found.</td></tr>`;
   $("kE").textContent = L.length; $("kB").textContent = $("tB").textContent = tb; $("kH").textContent = $("tH").textContent = th; $("kP").textContent = $("tP").textContent = tp;
-  $("printDate").textContent = "रिपोर्ट दिनांक: " + (showAll ? "सभी तिथियां (कुल संचयी)" : toDMY(getDate("fFilterDate")));
+  $("printDate").textContent = "Report date: " + (showAll ? "All dates (cumulative total)" : toDMY(getDate("fFilterDate")));
   $("btnAll").classList.toggle("on", showAll);
+  $("mainTbl").classList.toggle("hide-date", !showAll);
+  $("tfLabel").colSpan = showAll ? 6 : 5;
 }
 $("fFilterDate").addEventListener("input", () => { if (validDate(getDate("fFilterDate"))) { showAll = false; renderDash(); } });
 $("fSearch").addEventListener("input", renderDash);
@@ -383,17 +423,17 @@ $("btnPrint").onclick = () => window.print();
 $("btnCsv").onclick = () => {
   const L = filtered(), q = (s) => '"' + String(s ?? "").replace(/"/g, '""') + '"', tx = (s) => q('="' + s + '"');
   let tb = 0, th = 0, tp = 0;
-  const rows = [["क्र.सं.", "प्रगणक का नाम", "मोबाइल नंबर", "HLB नं.", "HLB क्षेत्र का नाम", "दिनांक", "भवन", "परिवार", "व्यक्ति", "अभियुक्ति"].map(q).join(",")];
+  const rows = [["Sr. No.", "Enumerator Name", "Mobile Number", "HLB No.", "HLB Area Name", "Date", "Buildings", "Households", "Persons", "Remarks"].map(q).join(",")];
   L.forEach((e, i) => { tb += +e.buildings || 0; th += +e.households || 0; tp += +e.persons || 0;
     rows.push([i + 1, q(e.name), tx(e.mobile), tx(e.hlb), q(e.hlbArea), q(toDMY(e.workDate)), +e.buildings || 0, +e.households || 0, +e.persons || 0, q(e.remarks)].join(",")); });
-  rows.push(["", q("कुल योग"), "", "", "", "", tb, th, tp, ""].join(","));
+  rows.push(["", q("Grand Total"), "", "", "", "", tb, th, tp, ""].join(","));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" }));
   a.download = "janganana_pragati_" + (showAll ? "all_dates" : getDate("fFilterDate").replace(/-/g, "")) + ".csv";
   document.body.appendChild(a); a.click(); a.remove();
 };
 
-// ---------- सुधारें / हटाएं ----------
+// ---------- Edit / Delete ----------
 $("tbody").addEventListener("click", async (ev) => {
   const ed = ev.target.dataset.ed, del = ev.target.dataset.del;
   if (ed && canEdit()) {
@@ -404,8 +444,8 @@ $("tbody").addEventListener("click", async (ev) => {
   }
   if (del && canEdit()) {
     const e = entries.find((x) => x.id === del); if (!e) return;
-    if (!confirm(`इस एंट्री को स्थायी रूप से हटाएं?\n${e.name} · HLB ${e.hlb} · ${toDMY(e.workDate)}`)) return;
-    try { await deleteDoc(doc(db, "census_entries", del)); toast("एंट्री हटा दी गई।"); } catch (er) { toast("हटाया नहीं जा सका: " + er.code); }
+    if (!confirm(`Permanently delete this entry?\n${e.name} · HLB ${e.hlb} · ${toDMY(e.workDate)}`)) return;
+    try { await deleteDoc(doc(db, "census_entries", del)); toast("Entry deleted."); } catch (er) { toast("Could not delete: " + er.code); }
   }
 });
 $("btnECancel").onclick = () => ($("editBg").hidden = true);
@@ -417,32 +457,32 @@ $("btnESave").onclick = async () => {
   const data = entryData(v, old.uid || "", old.createdDateIST || old.workDate);
   try {
     if (nid !== old.id) {
-      if (entries.some((x) => x.id === nid) && !confirm("उस दिनांक और HLB की एंट्री पहले से है। उसे बदल दें?")) return;
+      if (entries.some((x) => x.id === nid) && !confirm("An entry for that date and HLB already exists. Replace it?")) return;
       const b = writeBatch(db); b.delete(doc(db, "census_entries", old.id)); b.set(doc(db, "census_entries", nid), data); await b.commit();
     } else await setDoc(doc(db, "census_entries", old.id), data);
-    $("editBg").hidden = true; toast("एंट्री सुधार दी गई।");
-  } catch (e) { $("eErr").textContent = "सहेजा नहीं जा सका: " + (e.code || e.message); }
+    $("editBg").hidden = true; toast("Entry updated.");
+  } catch (e) { $("eErr").textContent = "Could not save: " + (e.code || e.message); }
 };
 
-// ---------- एक्सेस प्रबंधन (केवल सुपर एडमिन) ----------
+// ---------- Access management (Super Admin only) ----------
 function renderRoles(L) {
-  $("rolesList").innerHTML = L.length ? L.map((d) => `<div class="rrow"><div><b>${esc(d.id)}</b><br><span class="m">${esc(d.note || "")}</span></div><button class="btn r sm" data-rm="${esc(d.id)}">हटाएं</button><div><span class="badge">${d.role === "editor" ? "एडिट अधिकार" : "केवल देखना"}</span></div><select data-rs="${esc(d.id)}"><option value="viewer"${d.role === "viewer" ? " selected" : ""}>viewer</option><option value="editor"${d.role === "editor" ? " selected" : ""}>editor</option></select></div>`).join("") : `<p class="m">अभी कोई अतिरिक्त अधिकारी नहीं जोड़ा गया।</p>`;
+  $("rolesList").innerHTML = L.length ? L.map((d) => `<div class="rrow"><div><b>${esc(d.id)}</b><br><span class="m">${esc(d.note || "")}</span></div><button class="btn r sm" data-rm="${esc(d.id)}">Delete</button><div><span class="badge">${d.role === "editor" ? "Edit rights" : "View only"}</span></div><select data-rs="${esc(d.id)}"><option value="viewer"${d.role === "viewer" ? " selected" : ""}>viewer</option><option value="editor"${d.role === "editor" ? " selected" : ""}>editor</option></select></div>`).join("") : `<p class="m">No additional officers added yet.</p>`;
 }
 $("btnAddRole").onclick = async () => {
   const email = $("r_email").value.trim().toLowerCase(); $("rErr").textContent = "";
   if (role !== "super_admin") return;
-  if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) { $("rErr").textContent = "सही Gmail ID लिखें।"; return; }
-  if (email === SUPER) { $("rErr").textContent = "यह सुपर एडमिन का ईमेल है।"; return; }
-  try { await setDoc(doc(db, "admin_roles", email), { role: $("r_role").value, note: $("r_note").value.trim().slice(0, 60), addedAt: serverTimestamp() }); $("r_email").value = ""; $("r_note").value = ""; toast("जोड़ दिया गया।"); }
-  catch (e) { $("rErr").textContent = "नहीं जुड़ सका: " + e.code; }
+  if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) { $("rErr").textContent = "Enter a valid Gmail ID."; return; }
+  if (email === SUPER) { $("rErr").textContent = "This is the Super Admin's email."; return; }
+  try { await setDoc(doc(db, "admin_roles", email), { role: $("r_role").value, note: $("r_note").value.trim().slice(0, 60), addedAt: serverTimestamp() }); $("r_email").value = ""; $("r_note").value = ""; toast("Added."); }
+  catch (e) { $("rErr").textContent = "Could not add: " + e.code; }
 };
 $("rolesList").addEventListener("click", async (ev) => {
   const id = ev.target.dataset.rm;
-  if (id && role === "super_admin" && confirm(id + " की अनुमति हटाएं?")) { try { await deleteDoc(doc(db, "admin_roles", id)); } catch (e) { toast("त्रुटि: " + e.code); } }
+  if (id && role === "super_admin" && confirm(id + "'s access – remove?")) { try { await deleteDoc(doc(db, "admin_roles", id)); } catch (e) { toast("Error: " + e.code); } }
 });
 $("rolesList").addEventListener("change", async (ev) => {
   const id = ev.target.dataset.rs;
-  if (id && role === "super_admin") { try { await updateDoc(doc(db, "admin_roles", id), { role: ev.target.value }); toast("अनुमति बदल दी गई।"); } catch (e) { toast("त्रुटि: " + e.code); } }
+  if (id && role === "super_admin") { try { await updateDoc(doc(db, "admin_roles", id), { role: ev.target.value }); toast("Permission updated."); } catch (e) { toast("Error: " + e.code); } }
 });
 </script>
 </body>

@@ -52,7 +52,7 @@ summary{cursor:pointer;font-weight:700;color:var(--bd)}
 @media print{
 @page{size:A4 landscape;margin:10mm}
 body{background:#fff}
-header.site,.noprint,#viewForm,#viewLogin,#userbar,.toast,.modal-bg{display:none!important}
+header.site,.noprint,#viewForm,#viewLogin,#userbar,#guestbar,.toast,.modal-bg{display:none!important}
 main{padding:0;max-width:none}.card{border:0;padding:0;margin:0 0 6px}
 .print-only{display:block;text-align:center;margin-bottom:8px}.print-only .l1{font-size:15pt;font-weight:700}.print-only .l2{font-size:12pt}
 .grid{grid-template-columns:repeat(4,1fr)}.kpi{border:1px solid #000;border-radius:0}.kpi b{color:#000}
@@ -74,6 +74,9 @@ tr{page-break-inside:avoid}thead{display:table-header-group}
 </header>
 
 <main>
+  <div id="guestbar" class="noprint">
+    <div class="bar"><span class="m">You are not signed in.</span><button class="btn sm" id="btnTopSignin" type="button">Sign in with Google</button></div>
+  </div>
   <div id="userbar" class="noprint" hidden>
     <div class="bar"><span id="who"></span><button class="btn s sm" id="btnOut" type="button">Sign out</button></div>
     <div class="row" id="roleBar" hidden style="margin-bottom:10px">
@@ -269,6 +272,7 @@ async function login() {
 $("btnGoogle").onclick = login;
 $("btnSignCancel").onclick = () => { sessionStorage.removeItem("pendingForm"); $("signBg").hidden = true; };
 $("btnOut").onclick = () => signOut(auth);
+$("btnTopSignin").onclick = login;
 $("btnAdmin").onclick = () => {
   if (!user) { sessionStorage.setItem("wantAdmin", "1"); login(); return; }
   role ? openDash() : toast(NOPERM);
@@ -293,13 +297,13 @@ const FIELDS = ["f_name", "f_mobile", "f_hlb", "f_area", "f_b", "f_h", "f_p", "f
 onAuthStateChanged(auth, async (u) => {
   user = u; stop(); entries = [];
   if (!u) {
-    role = null; document.body.className = ""; $("userbar").hidden = true; $("roleBar").hidden = true;
+    role = null; document.body.className = ""; $("guestbar").hidden = false; $("userbar").hidden = true; $("roleBar").hidden = true;
     lockProf(false); $("profNote").textContent = "";
     $("todayLbl").textContent = toDMY(todayIST());
     stopHist(); $("histWrap").hidden = true;
     show("viewForm"); return;
   }
-  $("userbar").hidden = false; $("who").textContent = u.email;
+  $("guestbar").hidden = true; $("userbar").hidden = false; $("who").textContent = u.email;
   role = await getRole((u.email || "").toLowerCase());
   document.body.className = role ? "r-" + role : "";
   $("roleBar").hidden = !role;
